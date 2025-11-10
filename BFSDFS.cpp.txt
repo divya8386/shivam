@@ -1,0 +1,131 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <stack>
+#include <string>
+#include <algorithm>
+
+using namespace std;
+
+// Define the number of nodes and map A, B, C... to indices 0, 1, 2...
+const int NUM_NODES = 5;
+const char START_NODE = 'A';
+
+// Helper function to convert char ('A', 'B', ...) to array index (0, 1, ...)
+int charToIndex(char c) {
+    return c - 'A';
+}
+
+// Helper function to convert array index (0, 1, ...) to char ('A', 'B', ...)
+char indexToChar(int i) {
+    return (char)('A' + i);
+}
+
+// -----------------------------------------------------------------------------
+// BFS using Adjacency List
+// -----------------------------------------------------------------------------
+void bfs(const vector<vector<int>>& adjList, int startNodeIndex) {
+    // 1. Initialize a queue for BFS and a visited array
+    queue<int> q;
+    vector<bool> visited(NUM_NODES, false);
+    
+    q.push(startNodeIndex);
+    visited[startNodeIndex] = true;
+    cout << "\nBFS Traversal (Adjacency List): ";
+    
+    // 2. Process the queue
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        
+        cout << indexToChar(u) << " ";
+        
+        // 3. Visit all unvisited neighbors
+        for (int v : adjList[u]) {
+            if (!visited[v]) {
+                visited[v] = true;
+                q.push(v);
+            }
+        }
+    }
+    cout << endl;
+}
+
+// -----------------------------------------------------------------------------
+// DFS using Adjacency Matrix
+// -----------------------------------------------------------------------------
+
+// Global vector to store the visited state for DFS (can be passed by reference too)
+vector<bool> dfsVisited; 
+
+void dfs(const vector<vector<int>>& adjMatrix, int u) {
+    // 1. Mark current node as visited and print it
+    dfsVisited[u] = true;
+    cout << indexToChar(u) << " ";
+    
+    // 2. Recursively visit all unvisited neighbors (using the matrix)
+    for (int v = 0; v < NUM_NODES; ++v) {
+        // Check if there is an edge from u to v (adjMatrix[u][v] == 1)
+        // AND if v has not been visited
+        if (adjMatrix[u][v] == 1 && !dfsVisited[v]) {
+            dfs(adjMatrix, v);
+        }
+    }
+}
+
+
+int main() {
+    // -------------------------------------------------------------------------
+    // Define the Graph Structure (5 locations: A, B, C, D, E)
+    // Edges: A->B, A->C, B->D, C->D, C->E, D->E
+    // -------------------------------------------------------------------------
+    
+    // Convert character labels to indices (A=0, B=1, C=2, D=3, E=4)
+    int startIndex = charToIndex(START_NODE);
+
+    cout << "--- Graph Traversal Simulation ---" << endl;
+    cout << "Locations (Nodes): A, B, C, D, E" << endl;
+    cout << "Start Location: " << START_NODE << endl;
+    cout << "Routes (Directed Edges): A->B, A->C, B->D, C->D, C->E, D->E" << endl;
+
+    // =========================================================================
+    // Part (i): BFS using Adjacency List
+    // =========================================================================
+    
+    // Initialize Adjacency List: vector of vectors (size 5 for nodes 0-4)
+    vector<vector<int>> adjList(NUM_NODES);
+
+    // Populate the Adjacency List
+    adjList[charToIndex('A')].push_back(charToIndex('B')); // A -> B
+    adjList[charToIndex('A')].push_back(charToIndex('C')); // A -> C
+    adjList[charToIndex('B')].push_back(charToIndex('D')); // B -> D
+    adjList[charToIndex('C')].push_back(charToIndex('D')); // C -> D
+    adjList[charToIndex('C')].push_back(charToIndex('E')); // C -> E
+    adjList[charToIndex('D')].push_back(charToIndex('E')); // D -> E
+
+    bfs(adjList, startIndex);
+    
+    // =========================================================================
+    // Part (ii): DFS using Adjacency Matrix
+    // =========================================================================
+
+    // Initialize Adjacency Matrix (5x5 matrix, all 0s)
+    vector<vector<int>> adjMatrix(NUM_NODES, vector<int>(NUM_NODES, 0));
+
+    // Populate the Adjacency Matrix
+    adjMatrix[charToIndex('A')][charToIndex('B')] = 1; // A -> B
+    adjMatrix[charToIndex('A')][charToIndex('C')] = 1; // A -> C
+    adjMatrix[charToIndex('B')][charToIndex('D')] = 1; // B -> D
+    adjMatrix[charToIndex('C')][charToIndex('D')] = 1; // C -> D
+    adjMatrix[charToIndex('C')][charToIndex('E')] = 1; // C -> E
+    adjMatrix[charToIndex('D')][charToIndex('E')] = 1; // D -> E
+
+    // Reset the DFS visited array
+    dfsVisited.assign(NUM_NODES, false);
+    
+    cout << "\nDFS Traversal (Adjacency Matrix): ";
+    dfs(adjMatrix, startIndex);
+    cout << endl;
+
+    return 0;
+}

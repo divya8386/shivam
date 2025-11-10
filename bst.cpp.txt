@@ -1,0 +1,152 @@
+#include <iostream>
+#include <vector>
+#include <limits>
+#include <string>
+
+using namespace std;
+
+class Node {
+public:
+    int key;
+    Node* left;
+    Node* right;
+
+    Node(int k) : key(k), left(nullptr), right(nullptr) {}
+};
+
+class BST {
+private:
+    Node* root;
+
+    Node* _insertRecursive(Node* current, int key) {
+        if (current == nullptr) return new Node(key);
+        if (key < current->key)
+            current->left = _insertRecursive(current->left, key);
+        else if (key > current->key)
+            current->right = _insertRecursive(current->right, key);
+        return current;
+    }
+
+    bool _searchRecursive(Node* current, int key) {
+        if (current == nullptr) return false;
+        if (key == current->key) return true;
+        return (key < current->key) ? _searchRecursive(current->left, key) : _searchRecursive(current->right, key);
+    }
+
+    void _displayInorderRecursive(Node* current) {
+        if (current != nullptr) {
+            _displayInorderRecursive(current->left);
+            cout << current->key << " ";
+            _displayInorderRecursive(current->right);
+        }
+    }
+
+    Node* _minValueNode(Node* node) {
+        Node* current = node;
+        while (current && current->left != nullptr)
+            current = current->left;
+        return current;
+    }
+
+    Node* _deleteRecursive(Node* root, int key) {
+        if (root == nullptr) return root;
+
+        if (key < root->key)
+            root->left = _deleteRecursive(root->left, key);
+        else if (key > root->key)
+            root->right = _deleteRecursive(root->right, key);
+        else {
+            if (root->left == nullptr) {
+                Node* temp = root->right;
+                delete root;
+                return temp;
+            } else if (root->right == nullptr) {
+                Node* temp = root->left;
+                delete root;
+                return temp;
+            }
+
+            Node* temp = _minValueNode(root->right);
+            root->key = temp->key;
+            root->right = _deleteRecursive(root->right, temp->key);
+        }
+        return root;
+    }
+
+public:
+    BST() : root(nullptr) {}
+
+    void insert(int key) {
+        root = _insertRecursive(root, key);
+    }
+
+    bool search(int key) {
+        return _searchRecursive(root, key);
+    }
+
+    void displayInorder() {
+        if (root == nullptr) {
+            cout << "Tree is Empty." << endl;
+            return;
+        }
+        _displayInorderRecursive(root);
+        cout << endl;
+    }
+
+    void deleteKey(int key) {
+        root = _deleteRecursive(root, key);
+    }
+};
+
+// Main function to run the menu interface
+int main() {
+    BST bst;
+    int choice, key;
+
+    while (true) {
+        cout << "\n--- BST MENU ---\n";
+        cout << "1. Insert\n2. Delete\n3. Search\n4. Display (Inorder)\n5. Exit\n";
+        cout << "Enter choice: ";
+        
+        if (!(cin >> choice)) {
+            cout << "Invalid input. Exiting." << endl;
+            break;
+        }
+
+        switch (choice) {
+            case 1:
+                cout << "Enter value to insert: ";
+                cin >> key;
+                bst.insert(key);
+                break;
+            case 2:
+                cout << "Enter value to delete: ";
+                cin >> key;
+                if (bst.search(key)) {
+                    bst.deleteKey(key);
+                    cout << key << " deleted." << endl;
+                } else {
+                    cout << key << " not found." << endl;
+                }
+                break;
+            case 3:
+                cout << "Enter value to search: ";
+                cin >> key;
+                if (bst.search(key))
+                    cout << key << " found." << endl;
+                else
+                    cout << key << " not found." << endl;
+                break;
+            case 4:
+                cout << "Inorder Traversal: ";
+                bst.displayInorder();
+                break;
+            case 5:
+                cout << "Exiting." << endl;
+                return 0;
+            default:
+                cout << "Invalid choice." << endl;
+        }
+    }
+    return 0;
+}
